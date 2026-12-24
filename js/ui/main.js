@@ -96,6 +96,7 @@ const AutomountManager = imports.ui.automountManager;
 const AutorunManager = imports.ui.autorunManager;
 const SoundManager = imports.ui.soundManager;
 const BackgroundManager = imports.ui.backgroundManager;
+const ForeignWindowManager = imports.ui.foreignWindowManager;
 const Config = imports.misc.config;
 const SlideshowManager = imports.ui.slideshowManager;
 var AppletManager = imports.ui.appletManager;
@@ -444,6 +445,11 @@ function start() {
     global.reparentActor(global.overlay_group, global.stage);
 
     global.menuStack = [];
+
+    // why: --foreign-wm (PoC-1): before anything asks global.display for its
+    // windows, swap the MetaWindow-shaped facade in for marco's windows.
+    if (Meta.is_foreign_wm())
+        ForeignWindowManager.ForeignWindows.init();
 
     // Created before LayoutManager so chromeRaiseManager is never null by the
     // time chrome visibility recalculations can consult isPanelRaised().
