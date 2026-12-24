@@ -385,11 +385,19 @@ function start() {
     Cinnamon.AppSystem.get_default();
     global.log('Cinnamon.AppSystem.get_default() started in %d ms'.format(new Date().getTime() - startTime));
 
-    // The stage is always covered so Clutter doesn't need to clear it; however
-    // the color is used as the default contents for the Muffin root background
-    // actor so set it anyways.
-    global.stage.background_color = DEFAULT_BACKGROUND_COLOR;
-    global.stage.no_clear_hint = true;
+    if (Meta.is_foreign_wm()) {
+        // why: --foreign-wm overlay mode: the stage sits on top of another WM
+        // (marco). Everywhere the shell has no chrome it has to be
+        // see-through, so clear to transparent instead of the opaque default.
+        global.stage.background_color = new Clutter.Color({red: 0, green: 0, blue: 0, alpha: 0});
+        global.stage.no_clear_hint = false;
+    } else {
+        // The stage is always covered so Clutter doesn't need to clear it; however
+        // the color is used as the default contents for the Muffin root background
+        // actor so set it anyways.
+        global.stage.background_color = DEFAULT_BACKGROUND_COLOR;
+        global.stage.no_clear_hint = true;
+    }
 
     _defaultCssStylesheet = global.datadir + '/theme/cinnamon.css';
 
@@ -420,7 +428,9 @@ function start() {
     let stage_bg = new Clutter.Actor();
     let constraint = new Clutter.BindConstraint({ source: global.stage, coordinate: Clutter.BindCoordinate.ALL, offset: 0 })
     stage_bg.add_constraint(constraint);
-    stage_bg.set_background_color(new Clutter.Color({red: 0, green: 0, blue: 0, alpha: 255}));
+    // why: same as the stage above - the container actor behind the UI is
+    // transparent in --foreign-wm mode, opaque otherwise.
+    stage_bg.set_background_color(new Clutter.Color({red: 0, green: 0, blue: 0, alpha: Meta.is_foreign_wm() ? 0 : 255}));
     stage_bg.set_size(global.screen_width, global.screen_height);
     global.stage.add_actor(stage_bg);
 
